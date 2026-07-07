@@ -3,6 +3,7 @@ import { listStatements } from './api'
 import Upload from './components/Upload'
 import StatementList from './components/StatementList'
 import Dashboard from './components/Dashboard'
+import Login from './components/Login'
 
 const s = {
   app: {
@@ -25,16 +26,29 @@ const s = {
 }
 
 export default function App() {
+  const [token, setToken] = useState(() => localStorage.getItem('auth_token'))
+
+  const handleLogout = () => {
+    localStorage.removeItem('auth_token')
+    setToken(null)
+    setStatements([])
+    setSelectedId(null)
+  }
   const [statements, setStatements] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [showUpload, setShowUpload] = useState(false)
 
   useEffect(() => {
+    if (!token) return
     listStatements().then(data => {
       setStatements(data)
       if (data.length > 0) setSelectedId(data[0].id)
     }).catch(() => {})
-  }, [])
+  }, [token])
+
+  if (!token) {
+    return <Login onLogin={setToken} />
+  }
 
   const selectedStatement = statements.find(s => s.id === selectedId)
 
@@ -69,6 +83,7 @@ export default function App() {
         onSelect={(id) => { setSelectedId(id); setShowUpload(false) }}
         onDeleted={handleDeleted}
         onNew={handleNew}
+        onLogout={handleLogout}
       />
       <div style={s.main}>
         {showDashboard ? (

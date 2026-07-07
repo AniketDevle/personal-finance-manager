@@ -1,12 +1,13 @@
 import os
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from database import engine
 import models
 from routers import statements, transactions
+from auth import router as auth_router, require_auth
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -20,8 +21,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(statements.router)
-app.include_router(transactions.router)
+app.include_router(auth_router)
+app.include_router(statements.router, dependencies=[Depends(require_auth)])
+app.include_router(transactions.router, dependencies=[Depends(require_auth)])
 
 # Serve the React build when running in production (inside Docker)
 STATIC_DIR = Path(__file__).parent / "static"

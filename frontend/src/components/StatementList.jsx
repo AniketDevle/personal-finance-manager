@@ -88,13 +88,28 @@ const s = {
     fontSize: '13px',
     textAlign: 'center',
   },
+  footer: {
+    padding: '12px 16px',
+    borderTop: '1px solid #f0f0f0',
+  },
+  logoutBtn: {
+    width: '100%',
+    padding: '8px',
+    background: 'none',
+    border: '1.5px solid #e5e7eb',
+    borderRadius: '6px',
+    fontSize: '13px',
+    fontWeight: '600',
+    color: '#888',
+    cursor: 'pointer',
+  },
 }
 
 function fmt(amount) {
   return '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-export default function StatementList({ statements, selectedId, onSelect, onDeleted, onNew }) {
+export default function StatementList({ statements, selectedId, onSelect, onDeleted, onNew, onLogout }) {
   const [hoverId, setHoverId] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
 
@@ -144,6 +159,9 @@ export default function StatementList({ statements, selectedId, onSelect, onDele
             </button>
           </div>
         ))}
+      </div>
+      <div style={s.footer}>
+        <button style={s.logoutBtn} onClick={onLogout}>Sign out</button>
       </div>
     </div>
   )
